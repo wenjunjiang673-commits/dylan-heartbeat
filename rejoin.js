@@ -13,11 +13,8 @@ function contentText(c) {
   return "";
 }
 function sig(m) { return m.role + "|" + m.text; }
-function bucketFor(msgs) {
-  const sys = msgs.find(m => m.role === "system");
-  const s = sys ? contentText(sys.content) : "";
-  return crypto.createHash("sha1").update(s.slice(0, 200)).digest("hex").slice(0, 12);
-}
+function bucketFor(msgs) { return "all"; }
+
 function load(b) {
   try { return JSON.parse(fs.readFileSync(path.join(DIR, b + ".json"), "utf8")); }
   catch { return { messages: [], lastSig: "" }; }
@@ -33,6 +30,8 @@ function rejoinHook(req, reply, done) {
   try {
     const msgs = req.body && req.body.messages;
     if (!Array.isArray(msgs) || !req.url.includes("/v1/chat/completions")) return done();
+    if (req.body.stream !== true) return done();
+
 
     const nonSys = msgs.filter(m => m.role !== "system");
     const isNew = nonSys.length <= 2;
