@@ -408,12 +408,11 @@ async function runWakeUp() {
   if (!messages) return;
 
   let lastUserTime = getLastUserTime(messages);
-  if (!lastUserTime) {
-        console.log('DEBUG userMsgSample:', JSON.stringify(messages.filter(m => m.role === 'user').slice(-1)).slice(0, 300));
-
-    console.log("未找到用户时间");
-    return;
+   if (!lastUserTime) {
+    console.log("未找到用户时间，按当前时间处理");
+    lastUserTime = new Date(Date.now() - 2 * 60 * 1000);
   }
+
 
   const now = new Date();
   const diffMinutes = Math.floor((now - lastUserTime) / 1000 / 60);
