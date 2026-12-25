@@ -38,6 +38,8 @@ function rejoinHook(req, reply, done) {
     const isNew = nonSys.length <= 2;
     const bucket = bucketFor(msgs);
     const st = load(bucket);
+    console.log("[rejoin]", req.url, "nonSys=" + nonSys.length, "isNew=" + isNew, "stored=" + st.messages.length);
+
 
     const flat = [];
     for (const m of msgs) {
