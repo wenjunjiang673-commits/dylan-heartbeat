@@ -407,8 +407,10 @@ async function runWakeUp() {
   const messages = loadTimelineMessages();
   if (!messages) return;
 
-  const lastUserTime = getLastUserTime(messages);
+  let lastUserTime = getLastUserTime(messages);
   if (!lastUserTime) {
+        try { lastUserTime = fs.statSync(TIMELINE_PATH).mtime; } catch {}
+
     console.log("未找到用户时间");
     return;
   }
