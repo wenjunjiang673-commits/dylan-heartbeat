@@ -1,0 +1,5 @@
+[build]
+builder = "NIXPACKS"
+
+[[deploy.volumes]]
+mountPath = "/app/data"
