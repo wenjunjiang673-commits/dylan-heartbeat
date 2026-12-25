@@ -409,7 +409,7 @@ async function runWakeUp() {
 
   let lastUserTime = getLastUserTime(messages);
   if (!lastUserTime) {
-        try { lastUserTime = fs.statSync(TIMELINE_PATH).mtime; } catch {}
+        console.log('DEBUG userMsgSample:', JSON.stringify(messages.filter(m => m.role === 'user').slice(-1)).slice(0, 300));
 
     console.log("未找到用户时间");
     return;
