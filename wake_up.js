@@ -424,11 +424,17 @@ async function runWakeUp() {
   const messages = loadTimelineMessages();
   if (!messages) return;
 
-  let lastUserTime = getLastUserTime(messages);
-   if (!lastUserTime) {
-    console.log("未找到用户时间，按当前时间处理");
-    lastUserTime = new Date(Date.now() - 2 * 60 * 1000);
+   let lastUserTime = getLastUserTime(messages);
+  if (!lastUserTime) {
+    try {
+      lastUserTime = fs.statSync(TIMELINE_PATH).mtime;
+      console.log("未找到用户时间，改用时间线文件修改时间：" + lastUserTime.toISOString());
+    } catch (e) {
+      lastUserTime = new Date(Date.now() - (getWakeAfterMinutes() + 1) * 60 * 1000);
+      console.log("未找到用户时间，按已超过阈值处理");
+    }
   }
+
 
 
   const now = new Date();
