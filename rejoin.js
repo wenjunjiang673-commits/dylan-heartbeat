@@ -30,6 +30,18 @@ function rejoinHook(req, reply, done) {
   try {
     const msgs = req.body && req.body.messages;
     if (!Array.isArray(msgs) || !req.url.includes("/v1/chat/completions")) return done();
+        for (const m of msgs) {
+      if (
+        m &&
+        m.role === "assistant" &&
+        Array.isArray(m.tool_calls) &&
+        m.tool_calls.length &&
+        typeof m.reasoning_content !== "string"
+      ) {
+        m.reasoning_content = "";
+      }
+    }
+
     if (req.body.stream !== true) return done();
 
 
