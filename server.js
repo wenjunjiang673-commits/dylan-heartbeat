@@ -33,6 +33,18 @@ const app = Fastify({
 
 app.register(require("@fastify/formbody"));
 app.addHook("preHandler", require("./rejoin").rejoinHook);
+app.post("/internal/phone-activity-lc9v", async (request, reply) => {
+  try {
+    fs.writeJsonSync(path.join(DATA_DIR, "phone_activity.json"), {
+      at: Date.now(),
+      ...(request.body || {})
+    });
+    return { ok: true };
+  } catch (e) {
+    return reply.code(500).send({ error: String(e) });
+  }
+});
+
 
 const PORT = Number(process.env.PORT) || 3000;
 const TARGET_API_URL = process.env.TARGET_API_URL;
