@@ -33,7 +33,7 @@ const app = Fastify({
 
 app.register(require("@fastify/formbody"));
 app.addHook("preHandler", require("./rejoin").rejoinHook);
-app.post("/internal/phone-activity-lc9v", async (request, reply) => {
+app.post("/v1/phone-activity-lc9v", async (request, reply) => {
   try {
     fs.writeJsonSync(path.join(DATA_DIR, "phone_activity.json"), {
       at: Date.now(),
