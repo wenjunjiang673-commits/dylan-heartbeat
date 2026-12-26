@@ -295,6 +295,23 @@ async function fetchWeatherContext() {
   }
 }
 
+function readPhoneActivityContext() {
+  try {
+    const f = path.join(DATA_DIR, "phone_activity.json");
+    if (!fs.existsSync(f)) return "";
+    const j = JSON.parse(fs.readFileSync(f, "utf-8"));
+    const mins = j.at ? Math.round((Date.now() - j.at) / 60000) : -1;
+    if (mins < 0 || mins > 45) return "";
+    const events = Array.isArray(j.events) ? j.events.slice(-10) : [];
+    if (!events.length) return "";
+    const lines = events.map(e => {
+      const t = e.ts ? new Date(e.ts).toLocaleTimeString("zh-CN", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }) : "";
+      return `- ${t} ${e.app || "未知应用"}`;
+    });
+    return `## 手机近况（Veglia 上报，${mins} 分钟前）\n` + lines.join("\n");
+  } catch (e) { return ""; }
+}
+
 function loadTimelineMessages() {
   if (!fs.existsSync(TIMELINE_PATH)) {
     console.log("未找到 enhanced_messages.json");
@@ -422,8 +439,11 @@ async function runWakeUp() {
     return;
   }
 
-  const weatherContext = await fetchWeatherContext();
-  const wakePrompt = buildWakePrompt(getChinaTimeString(), diffMinutes, weatherContext);
+const weatherContext = await fetchWeatherContext();
+const phoneContext = readPhoneActivityContext();
+const ambientContext = [weatherContext, phoneContext].filter(Boolean).join("\n\n");
+const wakePrompt = buildWakePrompt(getChinaTimeString(), diffMinutes, ambientContext);
+
   const cleanMessages = stripPosition(messages);
 
   const historyText = cleanMessages
